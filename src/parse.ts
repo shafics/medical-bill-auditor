@@ -22,29 +22,36 @@ const labels: [Kind, RegExp][] = [
   ["collection", /debt collection|debt collector|cobro de deuda/i],
 ];
 export type Page = { text: string; ocr: boolean; image?: string };
+export function candidates(text: string) {
+  const lines = text
+    .split(/\r?\n/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const all = lines.flatMap((l, i) => {
+    const hits = labels.filter(([_, rx]) => rx.test(l));
+    if (!hits.length) return [];
+    const [suggestion, rx] = hits[0];
+    const kind =
+      suggestion === "eob" &&
+      /corrected|reprocessed|revised|corregida/i.test(text)
+        ? "correction"
+        : suggestion;
+    const tail =
+      l
+        .split(rx)
+        .at(-1)
+        ?.trim()
+        .replace(/^[:=]\s*/, "") || "";
+    const amount = hits.length > 1 ? null : money(tail);
+    return [{ kind, amount, line: i + 1, source: l.slice(0, 165) }];
+  });
+  return all;
+}
 export function extract(pages: Page[], hash: string) {
   return pages.map(({ text, ocr }, idx) => {
-    const lines = text
-      .split(/\r?\n/)
-      .map((t) => t.trim())
-      .filter(Boolean);
-    const all = lines.flatMap((l, i) => {
-      const hits = labels.filter(([_, rx]) => rx.test(l));
-      if (!hits.length) return [];
-      const [kind, rx] = hits[0];
-      const tail =
-        l
-          .split(rx)
-          .at(-1)
-          ?.trim()
-          .replace(/^[:=]\s*/, "") || "";
-      const amount = hits.length > 1 ? null : money(tail);
-      return [{ kind, amount, line: i + 1, source: l.slice(0, 165) }];
-    });
+    const all = candidates(text);
     const first = all.length === 1 ? all[0] : null;
-    let kind: Kind = first?.kind ?? "unknown";
-    if (kind === "eob" && /corrected|reprocessed|revised|corregida/i.test(text))
-      kind = "correction";
+    const kind: Kind = first?.kind ?? "unknown";
     return {
       kind,
       amount: first?.amount ?? null,

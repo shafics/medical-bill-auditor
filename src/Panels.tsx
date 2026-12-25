@@ -1,3 +1,4 @@
+import { Next, Trace, CaseCoach, traceText } from "./Support.tsx";
 import { Context } from "./Context.tsx";
 import React, { useState } from "react";
 import {
@@ -24,6 +25,7 @@ import {
 import { name } from "./Records.tsx";
 import { ArrowRight, FileDown, ArrowUpRight } from "lucide-react";
 export type Props = {
+  demo?: boolean;
   c: Case;
   r: Result;
   es: boolean;
@@ -229,6 +231,7 @@ export function Results({ r, c, es, change, go }: Props) {
   const latest = active.find((e) => e.id === r.activeEob);
   return (
     <>
+      <Next c={c} r={r} es={es} go={go} />
       <h2>{t("Show the math", "Ver el cálculo")}</h2>
       {c.plan !== "cash" && (
         <label className="check">
@@ -316,6 +319,7 @@ export function Results({ r, c, es, change, go }: Props) {
           </p>
         </div>
       )}
+      <Trace c={c} r={r} es={es} />
       {latest?.allowed != null && (
         <p>
           {t("Allowed", "Permitido")} {usd(latest.allowed)} ·{" "}
@@ -438,11 +442,17 @@ function Costs({ es }: { es: boolean }) {
     </details>
   );
 }
-export function Action({ c, r, es, change }: Props) {
+export function Action({ c, r, es, change, demo }: Props) {
   const t = (a: string, b: string) => (es ? b : a);
   const [i, I] = useState(recommended(r)),
     [text, T] = useState(draft(r, i, es));
-  const report = summary(r, es),
+  const report = [
+      demo ? t("FICTIONAL EXAMPLE", "EJEMPLO FICTICIO") : "",
+      summary(r, es),
+      ...traceText(c, r, es).map((v) => v.name + "  " + usd(v.amount)),
+    ]
+      .filter(Boolean)
+      .join("\n"),
     downloadPDF = async (packet: boolean) =>
       download(
         "review.pdf",
@@ -469,6 +479,8 @@ export function Action({ c, r, es, change }: Props) {
           "Revisa los plazos del aviso. Una consulta no detiene el cobro ni amplía el plazo. Ante urgencias o plazos inminentes contacta ahora a tu plan o un defensor.",
         )}
       </p>
+      <CaseCoach c={c} r={r} change={change} es={es} demo={demo} />
+      <h3>{t("Prefer a letter?", "¿Prefieres una carta?")}</h3>
       <label>
         {t("Draft request", "Borrador")}
         <select
@@ -497,15 +509,6 @@ export function Action({ c, r, es, change }: Props) {
           "Solo borrador. Revisa antes de usar. No se envía nada. Se restablece al salir de la pestaña.",
         )}
       </p>
-      <details>
-        <summary>{t("Call script & checklist", "Guion y lista")}</summary>
-        <p>
-          {t(
-            "“I’m calling about a statement. Could we verify the account, the active insurance decision, payments and adjustments? What happens next, by what date and under which reference?” Have the itemization, EOB, receipts and notice ready.",
-            "“Llamo sobre una factura. ¿Podemos verificar la cuenta, la decisión actual, pagos y ajustes? ¿Cuál es el próximo paso, fecha y referencia?” Ten el desglose, EOB, recibos y aviso a mano.",
-          )}
-        </p>
-      </details>
       <details>
         <summary>{t("Preview & download", "Vista previa y descarga")}</summary>
         <pre>{report}</pre>

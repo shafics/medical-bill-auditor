@@ -18,7 +18,7 @@ import {
   type Item,
   type Kind,
 } from "./engine.ts";
-import { type Page, extract } from "./parse.ts";
+import { type Page, candidates, extract } from "./parse.ts";
 import { parseFile, ready } from "./reader.ts";
 export const names = [
   ["Statement balance", "Saldo de factura"],
@@ -70,10 +70,14 @@ function Form({
   record: Edit;
   c: Case;
   es: boolean;
-  save: (e: Item) => void;
+  save: (e: Item, more: boolean) => void;
   cancel: () => void;
 }) {
   const { event: e, preview } = record;
+  const options = preview ? candidates(preview.text) : [];
+  const choices = options.filter((o) => o.amount !== null).slice(0, 12);
+  const [amount, A] = useState(fmt(e.amount)),
+    [source, S] = useState(e.source);
   const [kind, K] = useState(e.kind),
     [msg, M] = useState(""),
     [zoom, Z] = useState(false);
@@ -91,6 +95,7 @@ function Form({
       }
       const a = entry.parse({
         ...e,
+        source,
         kind,
         amount: n("amount"),
         ref: val("ref"),
@@ -111,7 +116,7 @@ function Form({
         ].includes(kind)
       )
         throw Error();
-      save(a);
+      save(a, data.has("more"));
     } catch {
       M(
         t(
@@ -122,7 +127,17 @@ function Form({
     }
   }
   return (
-    <form className="editor" onSubmit={submit} autoComplete="off">
+    <form
+      className="editor"
+      onChange={(ev) => {
+        const el = ev.currentTarget.elements.namedItem(
+          "reviewed",
+        ) as HTMLInputElement;
+        if (el !== ev.nativeEvent.target) el.checked = false;
+      }}
+      onSubmit={submit}
+      autoComplete="off"
+    >
       <div className="spread">
         <h3>
           {t("Review record", "Revisar registro")} · {t("Page", "Página")}{" "}
@@ -133,7 +148,60 @@ function Form({
           {t("Cancel", "Cancelar")}
         </button>
       </div>
-      <p className="hint">{e.source}</p>
+      <p className="hint">{source}</p>
+      {options.length > 1 && choices.length > 0 && (
+        <section className="choices">
+          <h4>
+            {t(
+              "Which line do you want to check?",
+              "¿Qué línea quieres revisar?",
+            )}
+          </h4>
+          <p>
+            {t(
+              "Choose one suggestion and verify the date and type. Never count a subtotal and its details twice.",
+              "Elige una sugerencia y verifica la fecha y el tipo. No cuentes el subtotal y sus partes dos veces.",
+            )}
+          </p>
+          {choices.map((o) => {
+            const label =
+              e.source.split(" • L")[0] + " • L" + o.line + " " + o.source;
+            const used = c.events.some(
+              (x) => x.id !== e.id && x.source === label && x.page === e.page,
+            );
+            return (
+              <button
+                key={o.line}
+                type="button"
+                disabled={used}
+                aria-pressed={source === label}
+                onClick={(ev) => {
+                  S(label);
+                  K(o.kind);
+                  A(fmt(o.amount));
+                  M("");
+                  const form = ev.currentTarget.form!;
+                  for (const key of ["reviewed", "checked"]) {
+                    const el = form.elements.namedItem(
+                      key,
+                    ) as HTMLInputElement | null;
+                    if (el) el.checked = false;
+                  }
+                  for (const key of [...keys, "ref", "replaces"]) {
+                    const el = form.elements.namedItem(
+                      key,
+                    ) as HTMLInputElement | null;
+                    if (el) el.value = "";
+                  }
+                }}
+              >
+                <b>L{o.line}</b> <span>{o.source}</span>{" "}
+                {used ? t("Added", "Agregado") : ""}
+              </button>
+            );
+          })}
+        </section>
+      )}
       {preview && (
         <details open>
           <summary>
@@ -178,7 +246,8 @@ function Form({
           <input
             inputMode="decimal"
             name="amount"
-            defaultValue={fmt(e.amount)}
+            value={amount}
+            onChange={(ev) => A(ev.target.value)}
             placeholder="0.00"
           />
         </label>
@@ -245,12 +314,21 @@ function Form({
         </label>
       )}
       <label className="check">
-        <input type="checkbox" required />
+        <input name="reviewed" type="checkbox" required />
         {t(
           "I checked this amount, date, sign and allocation against the source.",
           "Verifiqué el importe, la fecha, el signo y la asignación con la fuente.",
         )}
       </label>
+      {options.length > 1 && (
+        <label className="check">
+          <input name="more" type="checkbox" />
+          {t(
+            "Add another record from this page after confirming",
+            "Añadir otro registro de esta página después de confirmar",
+          )}
+        </label>
+      )}
       <p role="alert">{msg}</p>
       <button className="primary">
         <Check />
@@ -266,6 +344,7 @@ export function Records({
   previews,
   initial,
   quick,
+  incoming,
 }: {
   c: Case;
   es: boolean;
@@ -273,6 +352,7 @@ export function Records({
   previews: Map<string, Page>;
   initial?: string;
   quick?: boolean;
+  incoming: React.MutableRefObject<File[]>;
 }) {
   const t = (a: string, b: string) => (es ? b : a);
   const manual = (): Edit => ({
@@ -299,6 +379,11 @@ export function Records({
     file = useRef<HTMLInputElement>(null);
   useEffect(() => {
     ready.then(L);
+    if (incoming.current.length) {
+      const files = incoming.current;
+      incoming.current = [];
+      void read(files);
+    }
     return () => controller.current?.abort();
   }, []);
   const items = (pages: Page[], hash: string) =>
@@ -362,7 +447,7 @@ export function Records({
       B(false);
     }
   }
-  function save(a: Item) {
+  function save(a: Item, more: boolean) {
     const edit = c.events.some((t) => t.id === a.id);
     if (queue[0].preview) previews.set(a.id, queue[0].preview);
     change({
@@ -373,7 +458,20 @@ export function Records({
         ? c.events.map((v) => (v.id === a.id ? a : v))
         : [...c.events, a],
     });
-    Q(queue.slice(1));
+    const next = queue.slice(1);
+    if (more && queue[0].preview)
+      next.unshift({
+        preview: queue[0].preview,
+        event: entry.parse({
+          id: crypto.randomUUID(),
+          page: a.page,
+          on: today(),
+          kind: "unknown",
+          amount: null,
+          source: a.source.split(" • L")[0],
+        }),
+      });
+    Q(next);
   }
   return (
     <>
@@ -442,7 +540,12 @@ export function Records({
               disabled={!paste.trim()}
               onClick={() => {
                 if (c.complete) change({ ...c, complete: false });
-                Q(items([{ ocr: false, text: paste }], "paste"));
+                Q(
+                  items(
+                    [{ ocr: false, text: paste }],
+                    "p" + crypto.randomUUID().slice(0, 7),
+                  ),
+                );
                 P("");
               }}
             >
@@ -451,8 +554,8 @@ export function Records({
           </details>
           <p className="hint">
             {t(
-              "One suggestion per page. Add other lines manually. Dates default to today. Verify every field. PDF, PNG or JPG. Keep files under 16 MB.",
-              "Una sugerencia por página. Añade otras filas manualmente. La fecha inicial es hoy. Comprueba todos los campos. PDF, PNG o JPG de hasta 16 MB.",
+              "Choose source lines or enter them manually. Dates default to today. Verify every field. PDF, PNG or JPG. Keep files under 16 MB.",
+              "Elige líneas o ingresa los datos manualmente. La fecha inicial es hoy. Comprueba todos los campos. PDF, PNG o JPG de hasta 16 MB.",
             )}
           </p>
           {c.events.map((a, i) => (

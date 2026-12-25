@@ -32,10 +32,10 @@ test("12 fictional PDFs and 12 images with manual review", async ({
       if ((await field.inputValue()) === truth) correct++;
       else await field.fill(truth);
       await expect(field).toHaveValue(truth);
-      await page.getByLabel(/I checked/).check();
       if (i === 3) {
         await page.locator("[name=replaces]").selectOption({ index: 1 });
       }
+      await page.getByLabel(/I checked/).check();
       await page.getByRole("button", { name: "Confirm record" }).click();
       await expect(field).toHaveCount(0);
     }

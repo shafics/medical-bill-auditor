@@ -198,7 +198,7 @@ export async function pdfBytes(title: string, body: string) {
     page.drawText(line, { x: 44, y, font, size, color: rgb(0.05, 0.21, 0.25) });
     y -= size + 7;
   };
-  draw("DEPTHFIRST    /    MEDICAL BILL AUDITOR     •     1.0.0", 10);
+  draw("DEPTHFIRST    /    MEDICAL BILL AUDITOR     •     1.1.0", 10);
   y -= 12;
   draw(clean(title), 21);
   y -= 12;

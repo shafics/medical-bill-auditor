@@ -1,21 +1,16 @@
 import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ShieldCheck,
   ArrowRight,
   ArrowLeft,
   ReceiptText,
   Download,
   LockKeyhole,
-  Files,
   Undo2,
   Plus,
   Globe,
-  ChevronRight,
   Check,
-  FileSearch,
   BookOpen,
-  Scale,
   Trash2,
 } from "lucide-react";
 import {
@@ -33,7 +28,10 @@ import { Info, Action, Results } from "./Panels.tsx";
 import { Records } from "./Records.tsx";
 import { type Page } from "./parse.ts";
 import { ready } from "./reader.ts";
+import { Quick } from "./Quick.tsx";
+import { labelFor } from "./Support.tsx";
 import "./style.css";
+import "./refresh.css";
 const path = "/skills/medical-bills/",
   repo = "https://github.com/shafics/medical-bill-auditor";
 const sampleId = location.hash === "#example";
@@ -64,6 +62,7 @@ function App() {
     [pass, P] = useState(""),
     [protect, B] = useState(false),
     [history, H] = useState<FileData[]>([]);
+  const files = useRef<File[]>([]);
   const images = useRef(new Map<string, Page>()),
     backup = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -87,6 +86,7 @@ function App() {
     window.scrollTo(0, 0);
   }
   function open(cases: Case[], isDemo = false, tab = 0) {
+    files.current = [];
     images.current.clear();
     H([]);
     P("");
@@ -119,6 +119,7 @@ function App() {
       )
     )
       return;
+    files.current = [];
     images.current.clear();
     H([]);
     D(null);
@@ -253,17 +254,13 @@ function App() {
       )}
     </details>
   );
-  const intro = t(
-    "Match your medical bill with your insurance statement and receipts. See what changed and what to ask next.",
-    "Compara la factura médica con el seguro y tus recibos. Descubre qué cambió y qué preguntar.",
-  );
   const status =
     loaded > 0
       ? t("Reader ready offline", "Lector listo sin conexión")
       : loaded < 0
         ? t("Manual review only", "Solo revisión manual")
         : t("Loading local reader…", "Cargando lector local…");
-  const props = c && r ? { c, r, es, change, go } : null;
+  const props = c && r ? { c, r, es, change, go, demo } : null;
   return (
     <>
       <header>
@@ -303,121 +300,17 @@ function App() {
         <div role="alert">{msg}</div>
         {!data || !c || !r || !props ? (
           <>
-            <section className="hero">
-              <div>
-                <div className="over">
-                  <ShieldCheck />
-                  {t("Private by default", "Privado por defecto")}
-                </div>
-                <h1>
-                  {t("What do I", "¿Cuánto")}
-                  <br />
-                  <em>{t("still owe?", "debo aún?")}</em>
-                </h1>
-                <p>{intro}</p>
-                <div className="row">
-                  <button className="primary" onClick={() => start()}>
-                    {t("Review my bill", "Revisar factura")}
-                    <ArrowRight />
-                  </button>
-                  <button onClick={() => load()}>
-                    {t("Try a sample", "Ver ejemplo")}
-                  </button>
-                </div>
-                <button className="link manual" onClick={() => start(true)}>
-                  <Plus />
-                  {t("Enter amounts manually", "Ingresar importes")}
-                </button>
-              </div>
-              <div className="art">
-                <div className="paper">
-                  <div className="spread">
-                    <div className="over">{t("Example review", "Ejemplo")}</div>
-                    <ReceiptText />
-                  </div>
-                  <div className="spread strike">
-                    {t("Original statement", "Factura original")}
-                    <b>$300</b>
-                  </div>
-                  <div className="spread">
-                    {t("Corrected patient share", "Importe corregido")}
-                    <b>$200</b>
-                  </div>
-                  <div className="spread">
-                    {t("Deposit already paid", "Depósito ya pagado")}
-                    <b>− $100</b>
-                  </div>
-                  <div className="balance">
-                    {t("Estimated balance", "Saldo estimado")}
-                    <strong>
-                      $100<small>.00</small>
-                    </strong>
-                  </div>
-                  <button className="link" onClick={() => load()}>
-                    {t(
-                      "Trace the $200 difference",
-                      "Revisar los $200 de diferencia",
-                    )}
-                    <ChevronRight />
-                  </button>
-                </div>
-                <div className="stamp">
-                  <Check />
-                </div>
-              </div>
-            </section>
-            <section className="trust">
-              <LockKeyhole />
-              <div>
-                <b>
-                  {t(
-                    "Your documents stay on this device.",
-                    "Tus documentos se quedan en este dispositivo.",
-                  )}
-                </b>
-                <p>
-                  {t(
-                    "No account or uploads. Closing or reloading clears your work. Use aliases and a private device.",
-                    "Sin cuenta ni envíos. Cerrar o recargar borra tus cambios. Usa alias y un dispositivo privado.",
-                  )}
-                </p>
-              </div>
-              <span className="badge">{status}</span>
-            </section>
-            <section className="features">
-              {[
-                [
-                  <Files />,
-                  t("Gather the records", "Reúne tus documentos"),
-                  t(
-                    "Use a bill, an explanation of benefits (EOB) and receipts. Review a PDF, image or typed amount.",
-                    "Usa factura, explicación de beneficios (EOB) y recibos en PDF, imagen o texto.",
-                  ),
-                ],
-                [
-                  <Scale />,
-                  t("Compare each amount", "Compara los importes"),
-                  t(
-                    "Follow corrected claims, payments and refunds. Missing facts stay open.",
-                    "Sigue correcciones, pagos y reembolsos. Los datos faltantes quedan abiertos.",
-                  ),
-                ],
-                [
-                  <FileSearch />,
-                  t("Prepare your request", "Prepara tu solicitud"),
-                  t(
-                    "Draft a letter, plan a call or export a summary. You decide what to send.",
-                    "Prepara una carta, llamada o resumen. Tú decides qué enviar.",
-                  ),
-                ],
-              ].map(([icon, title, detail], i) => (
-                <article key={i}>
-                  {icon}
-                  <h3>{title}</h3>
-                  <p>{detail}</p>
-                </article>
-              ))}
-            </section>
+            <Quick
+              es={es}
+              status={status}
+              load={load}
+              start={start}
+              accept={(v) => open([v], false, 2)}
+              files={(chosen) => {
+                open([blank()], false, 1);
+                files.current = chosen;
+              }}
+            />
             {protection}
             <details>
               <summary>
@@ -437,7 +330,7 @@ function App() {
                 <a href={path + "examples.zip"}>
                   {t("Fictional records", "Ejemplos ficticios")}
                 </a>
-                <a href={repo + "/releases/tag/v1.0.0"}>
+                <a href={repo + "/releases/tag/v1.1.0"}>
                   {t("Release & downloads", "Versión y descargas")}
                 </a>
                 <a href={path + "licenses.txt"}>{t("Licenses", "Licencias")}</a>
@@ -447,11 +340,11 @@ function App() {
         ) : (
           <>
             <div className="spread heading">
-              <h2>
+              <h1>
                 {demo
                   ? t("Fictional example", "Ejemplo ficticio")
                   : t("Review my bill", "Revisar factura")}
-              </h2>
+              </h1>
               {demo ? (
                 <button onClick={() => start()}>
                   {t("Start my own", "Empezar mi caso")}
@@ -564,6 +457,23 @@ function App() {
             )}
             <section className="workspace">
               <aside>
+                {(c.follow || c.outcome) && (
+                  <div className="casepulse">
+                    <b>
+                      {c.closed
+                        ? t("Closed", "Cerrado")
+                        : labelFor(c.outcome, es)}
+                    </b>
+                    {!c.closed && c.follow && (
+                      <p>
+                        {t("Follow up", "Seguimiento")} · {c.follow}
+                        {c.follow <= today()
+                          ? t(" · Check now", " · Revisar hoy")
+                          : ""}
+                      </p>
+                    )}
+                  </div>
+                )}
                 <div className="summary">
                   <div className="over">
                     {r.credit
@@ -659,7 +569,10 @@ function App() {
                     </button>
                   ))}
                 </nav>
-                <div className="body" key={c.id + "-" + tab + "-" + target}>
+                <div
+                  className="body"
+                  key={c.id + "-" + tab + "-" + target + "-" + stage}
+                >
                   {tab === 0 ? (
                     <Info {...props} />
                   ) : tab === 1 ? (
@@ -684,6 +597,7 @@ function App() {
                         previews={images.current}
                         initial={target}
                         quick={manual}
+                        incoming={files}
                       />
                     )
                   ) : tab === 2 ? (
@@ -712,7 +626,7 @@ function App() {
             )}
           </p>
           <a href={repo} target="_blank" rel="noreferrer">
-            v1.0.0 ↗
+            v1.1.0 ↗
           </a>
         </footer>
       </main>

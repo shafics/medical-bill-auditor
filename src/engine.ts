@@ -69,6 +69,10 @@ export const encounter = z.strictObject({
   events: z.array(entry).max(200),
   log: z.string().max(2500).default(""),
   closed: z.boolean().default(false),
+  follow: date.or(z.literal("")).optional(),
+  outcome: z
+    .enum(["pending", "sent", "reviewing", "refund", "fixed", "denied", "aid"])
+    .optional(),
 });
 export const schema = z
   .strictObject({
@@ -199,6 +203,16 @@ export function screen(c: Case, asOf: string) {
     candidate: asOf <= "2027-03-24" && days <= 120 && difference >= 40000,
   };
 }
+export function balanceParts(
+  share: number,
+  credits: number,
+  paid: number,
+  refunds: number,
+) {
+  const net = paid - refunds,
+    signed = share - credits - net;
+  return { net, due: Math.max(0, signed), credit: Math.max(0, -signed) };
+}
 export function reconcile(c: Case, asOf = today()) {
   date.parse(asOf);
   const active = c.events
@@ -309,10 +323,9 @@ export function reconcile(c: Case, asOf = today()) {
   if (paid < refunds || (share !== null && share < credits))
     problems.add("allocation");
   const resolved = !problems.size && share !== null;
-  const net = resolved ? paid - refunds : null;
-  const signed = resolved ? share! - credits - net! : null;
-  const due = signed === null ? null : Math.max(0, signed),
-    credit = signed === null ? null : Math.max(0, -signed);
+  const { net, due, credit } = resolved
+    ? balanceParts(share!, credits, paid, refunds)
+    : { net: null, due: null, credit: null };
   const old =
     !!last &&
     active.some(

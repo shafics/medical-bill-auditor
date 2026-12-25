@@ -2,9 +2,13 @@
 
 [**Review a bill**](https://depthfirst.dev/skills/medical-bills) · [Try a fictional claim](https://depthfirst.dev/skills/medical-bills#example) · [Download the skill](https://depthfirst.dev/skills/medical-bills/medical-bill-auditor.zip) · [Sample documents](https://depthfirst.dev/skills/medical-bills/examples.zip) · [Releases](https://github.com/shafics/medical-bill-auditor/releases)
 
-Use a provider statement, explanation of benefits (EOB) and receipts to estimate what is left to pay on a US medical claim. The browser reads PDFs and images locally. No account or API key needed. English and Spanish controls are included.
+**A $300 bill, a $200 patient share and a $100 deposit. What would you ask before paying?**
 
-![A fictional statement, corrected share and deposit](docs/overview.png)
+Try **Check my numbers** with a US statement, the patient responsibility on the final explanation of benefits (EOB) and what you already paid. See the estimate, preview what paying the bill would do and select **What should I say?** to practice eight possible replies. No sign-up or document upload is needed. English and Spanish are included.
+
+If insurance is pending, denied or missing, choose that status for a question to ask. For self-pay, start with the estimate and itemized bill. For multiple payments, extra credits, refunds or a corrected EOB, start a full review. The browser reads PDFs and images locally.
+
+![An interactive example showing $100 estimated due and a $200 difference to check](docs/overview.png)
 
 ## What changes a $300 statement?
 
@@ -24,9 +28,9 @@ The first statement predates the correction. Ask for the provider ledger before 
 
 1. Open the fictional example and move through the evidence. For a real case, use a private device and aliases. Review your own records or those you are authorized to manage.
 2. Select **Review my bill**. Enter known case facts and any deadline printed on the notice. Use separate cases for different patients, claims, accounts or billing entities. Resolve split allocations and secondary insurance first.
-3. Add a PDF, JPEG, PNG, excerpt or manual record. Verify the amount, type, date, direction and account on each page. The reader suggests at most one labeled value per page. Dates default to today. Use manual entry for extra rows, missing labels or complex layouts. Only confirmed records are included. Finish reviewing a file before switching tabs.
+3. Add a PDF, JPEG, PNG, excerpt or manual record. Verify the amount, type, date, direction and account on each page. When a page has multiple supported amounts, select a source line and confirm it. To keep working on the same page, tick **Add another record from this page**. Dates default to today. Use manual entry for extra rows, missing labels or complex layouts. Only confirmed records are included. Finish reviewing a file before switching tabs.
 4. Record a corrected decision with its predecessor. Add payments only once. A receipt and its posting are the same transaction. Additional credits must already be confirmed and outside the final EOB share. A refund counts when settled.
-5. Select **Balance** and confirm the complete history only when you know all the relevant amounts, including zero. Select an evidence row to inspect it. Use **Action** to review questions, edit a letter, download a PDF or record follow-up. Nothing is sent on your behalf.
+5. Select **Balance** and confirm the complete history only when you know all the relevant amounts, including zero. Select an evidence row to inspect it. Use **Action** to review questions, edit a letter, download a PDF or log the reply and download a reminder. A promised refund leaves the balance unchanged until a settled refund is entered. Nothing is sent on your behalf.
 6. Reloading clears changes. Create a private encrypted backup to continue later. Use **Clear** on shared devices and remove downloads separately. Read [privacy guidance](PRIVACY.md).
 
 ## Local use and development

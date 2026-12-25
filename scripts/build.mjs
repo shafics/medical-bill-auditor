@@ -7,6 +7,7 @@ import { sample, schema } from "../src/engine.ts";
 
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { z } from "zod";
+process.env.TZ = "UTC";
 const dir = "dist/",
   skill = "skills/medical-bill-auditor/",
   read = fs.readFileSync,
@@ -222,4 +223,7 @@ const offline = {
     "Node 24 required. From this directory run node scripts/serve.mjs and open http://127.0.0.1:4307/skills/medical-bills. No network or npm packages needed. Keep personal data out of this directory.",
   ),
 };
-write("work/medical-bill-auditor-offline.zip", zipSync(offline, { level: 1 }));
+write(
+  "work/medical-bill-auditor-offline.zip",
+  zipSync(offline, { level: 1, mtime: new Date("2026-01-01T12:00:00Z") }),
+);

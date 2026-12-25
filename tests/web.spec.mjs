@@ -139,10 +139,10 @@ test("offline import across four records, backup, export and clear", async ({
     buffer: enc,
   };
   await page.getByLabel("Passphrase").fill("incorrect phrase 2026");
-  await page.locator("input[type=file]").setInputFiles(file);
+  await page.locator("input[accept*=dfb]").setInputFiles(file);
   await expect(page.getByText(/Restore failed/)).toBeVisible();
   await page.getByLabel("Passphrase").fill("synthetic phrase 2026");
-  await page.locator("input[type=file]").setInputFiles(file);
+  await page.locator("input[accept*=dfb]").setInputFiles(file);
   await expect(page.locator("#result")).toHaveText("$100.00");
   expect(leaks).toEqual([]);
 });

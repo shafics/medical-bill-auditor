@@ -1,5 +1,6 @@
 import fs from "node:fs";
-import { audit, sample, today } from "./engine.ts";
+import { bridge } from "./check.ts";
+import { schema, reconcile, sample, today } from "./engine.ts";
 try {
   const args = process.argv.slice(2);
   const flag = (k: string) =>
@@ -11,15 +12,23 @@ try {
     (!path || !path.endsWith(".json") || fs.statSync(path).size > 2000000)
   )
     throw Error();
-  const result = audit(
+  const data = schema.parse(
     demo
       ? { version: 1, cases: [sample(0, 4)] }
       : JSON.parse(fs.readFileSync(path!, "utf8")),
-    flag("--as-of") ?? today(),
   );
+  const asOf = flag("--as-of") ?? today();
+  const result = data.cases.map((c) => {
+    const r = reconcile(c, asOf);
+    const b = bridge(c, r, asOf);
+    return {
+      ...r,
+      statementBridge: b ? { priorDue: b.priorDue, values: b.values } : null,
+    };
+  });
   console.log(
     JSON.stringify(
-      result.map(({ id, statement, activeEob, retired, ...rest }, i) => ({
+      result.map(({ statement, activeEob, retired, ...rest }, i) => ({
         case: i + 1,
         ...rest,
       })),

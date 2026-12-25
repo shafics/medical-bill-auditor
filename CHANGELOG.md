@@ -1,6 +1,12 @@
-# Medical Bill Auditor v1.0.0
+# Medical Bill Auditor v1.1.0
 
 [Open the app](https://depthfirst.dev/skills/medical-bills) · [Try a fictional case](https://depthfirst.dev/skills/medical-bills#example)
+
+- Check three amounts immediately or try a missing deposit, overpayment or missing EOB.
+- See what changed after the statement date. Preview a payment without changing the record.
+- Pick labeled source lines on multi-amount pages and verify each one.
+- Practice eight billing office responses, save a follow-up and download a script or generic calendar reminder.
+- Get the same signed breakdown in the offline skill. Older case backups remain readable.
 
 This release reconciles reviewed medical bills, EOB corrections, payments and refunds on your device. It includes English and Spanish controls, local PDF and image reading, an editable request, exports, an encrypted backup and a Node 24 command-line skill.
 
