@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "cases": {
+      "minItems": 1,
+      "maxItems": 40,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,70}$"
+          },
+          "alias": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "account": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "service": {
+            "default": "",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "private",
+              "employer",
+              "original",
+              "advantage",
+              "medicaid",
+              "cash"
+            ]
+          },
+          "policy": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "state": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "setting": {
+            "default": "unknown",
+            "type": "string",
+            "enum": [
+              "unknown",
+              "hospital",
+              "emergency",
+              "air",
+              "ground",
+              "office"
+            ]
+          },
+          "network": {
+            "default": "unknown",
+            "type": "string",
+            "enum": [
+              "unknown",
+              "in",
+              "out"
+            ]
+          },
+          "due": {
+            "default": "",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "received": {
+            "default": "",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "question": {
+            "default": "",
+            "type": "string",
+            "maxLength": 80
+          },
+          "sameProvider": {
+            "default": false,
+            "type": "boolean"
+          },
+          "events": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,70}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "bill",
+                    "eob",
+                    "correction",
+                    "payment",
+                    "refund",
+                    "credit",
+                    "promise",
+                    "reversal",
+                    "pending",
+                    "denial",
+                    "void",
+                    "estimate",
+                    "initial",
+                    "detail",
+                    "collection",
+                    "unknown"
+                  ]
+                },
+                "on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 99999999999
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "replaces": {
+                  "default": "",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z0-9_-]{1,70}$"
+                    },
+                    {
+                      "type": "string",
+                      "const": ""
+                    }
+                  ]
+                },
+                "source": {
+                  "default": "Manual",
+                  "type": "string",
+                  "maxLength": 250
+                },
+                "page": {
+                  "default": 1,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 60
+                },
+                "duplicateChecked": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "ref": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "allowed": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 99999999999
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "planPaid": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 99999999999
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "deductible": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 99999999999
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "coinsurance": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 99999999999
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "copay": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 99999999999
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "billed": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 99999999999
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "adjustment": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 99999999999
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "on",
+                "amount",
+                "replaces",
+                "source",
+                "page",
+                "duplicateChecked",
+                "ref",
+                "allowed",
+                "planPaid",
+                "deductible",
+                "coinsurance",
+                "copay",
+                "billed",
+                "adjustment"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "log": {
+            "default": "",
+            "type": "string",
+            "maxLength": 2500
+          },
+          "closed": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "alias",
+          "provider",
+          "account",
+          "service",
+          "complete",
+          "plan",
+          "policy",
+          "state",
+          "setting",
+          "network",
+          "due",
+          "received",
+          "question",
+          "sameProvider",
+          "events",
+          "log",
+          "closed"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "cases"
+  ],
+  "additionalProperties": false
+}

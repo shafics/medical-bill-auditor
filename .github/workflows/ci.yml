@@ -1,0 +1,45 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run check && npm run build && npm run verify:release
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:e2e
+        env:
+          FULL_MATRIX: '1'
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.repository == 'shafics/medical-bill-auditor' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Medical Bill Auditor v1.0.0'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm ci && npm run build && npm run verify:release
+      - name: Prepare verified downloads
+        run: |
+          mkdir release
+          cp dist/*.zip work/medical-bill-auditor-offline.zip docs/benchmark.md release/
+          cd release && sha256sum *.zip benchmark.md > SHA256SUMS.txt
+      - name: Publish the tested commit and files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v1.0.0 release/* --target "$GITHUB_SHA" --title "Medical Bill Auditor v1.0.0" --notes-file CHANGELOG.md

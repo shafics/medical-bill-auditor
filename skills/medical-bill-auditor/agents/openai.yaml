@@ -1,0 +1,4 @@
+interface:
+  display_name: "Medical Bill Auditor"
+  short_description: "Compare bills with EOBs, payments and refunds"
+  default_prompt: "Use $medical-bill-auditor to check the fictional corrected claim and draft a billing request."

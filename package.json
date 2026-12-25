@@ -1,0 +1,47 @@
+{
+  "name": "medical-bill-auditor",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit && node --test tests/*.test.mjs",
+    "demo": "node src/cli.ts --demo",
+    "audit:case": "node src/cli.ts",
+    "test:e2e": "playwright test",
+    "package:skill": "npm run build",
+    "verify:release": "node scripts/verify.mjs",
+    "dev": "npm run build && node scripts/serve.mjs",
+    "format": "prettier --write src tests scripts playwright.config.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/spa": "1.0.0",
+    "fflate": "0.8.4",
+    "lucide-react": "0.545.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tesseract.js": "7.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@napi-rs/canvas": "1.2.1",
+    "@playwright/test": "1.57.0",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  },
+  "packageManager": "npm@11.21.3"
+}
